@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajax + API Project</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<style>
+    @font-face {
+        font-family: poppins;
+        src: url("fonts/Poppins-Regular.ttf");
+    }
+    @font-face {
+        font-family: poppins-bold;
+        src: url("fonts/Poppins-SemiBold.ttf");
+    }
+    .container {
+        width: 100%;
+        padding-right: calc(var(--bs-gutter-x) * 0.5);
+        padding-left: calc(var(--bs-gutter-x) * 0.5);
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    @media (min-width: 576px) {
+        .container {
+            max-width: 540px;
+        }
+    }
+    @media (min-width: 768px) {
+        .container {
+            max-width: 720px;
+        }
+    }
+    @media (min-width: 992px) {
+        .container {
+            max-width: 960px;
+        }
+    }
+    @media (min-width: 1200px) {
+        .container {
+            max-width: 1140px;
+        }
+    }
+    @media (min-width: 1400px) {
+        .container {
+            max-width: 1320px;
+        }
+    }
+    .font-poppins{
+        font-family: poppins;
+    }
+    .font-poppins-bold{
+        font-family: poppins-bold;
+    }
+
+    .modal-content{
+        width: 30rem;
+    }
+
+    @media (max-width: 576px) {
+        .modal-content{
+            width: 25rem;
+        }    
+    }
+    .show{
+        visibility: visible;
+        opacity: 1;
+        animation: show 500ms ease;
+    }
+
+    .hide{
+        visibility: hidden;
+        opacity: 0;
+        animation: hidden 500ms ease;
+    }
+
+    @keyframes show {
+        0%{
+            transform: translateY(-20px);
+        }
+        100%{
+            transform: translateY(0px);
+        }
+    }
+    @keyframes hidden {
+        0%{
+            transform: translateY(0px);
+        }
+        100%{
+            transform: translateY(-20px);
+        }
+    }
+</style>
+<body class="w-full min-h-screen relative font-poppins bg-[#f1f3f4]">
+    <div id="message" class="fixed top-4 md:top-8 right-7 md:right-18 text-white text-sm rounded-md shadow w-75 py-3 px-4 z-100 hide">
+    </div>
+
+    <div class="container mx-auto px-4 text-sm relative">
+        <div class="w-full py-2">
+            <h2 class="text-xl sm:text-xl md:text-2xl text-center font-poppins-bold py-3 px-2">
+                User Management
+            </h2>
+            <div class="w-full my-4 px-3 overflow-hidden">
+                <div class="w-full flex justify-between items-center relative">
+                    <div class="flex justify-start gap-2 my-3 flex-wrap flex-col md:flex-row">
+                        <div class="px-2">
+                            <label for="search" class="select-none me-3">Search :</label>
+                            <input type="text" name="search" id="search"
+                                placeholder="Search..." autocomplete="off"
+                                class="block sm:inline px-3 py-2 bg-white rounded min-w-80 border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2"
+                            />
+                        </div>
+                        <div class="px-2">
+                            <label for="filter" class="select-none me-3">Filter :</label>
+                            <select name="filter" id="filter" 
+                                class="px-3 py-2 bg-white rounded border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2"
+                            >
+                                <option value="" selected>-- none --</option>
+                                <option value="name">By Name</option>
+                                <option value="email">By Email</option>
+                                <option value="position">By Position</option>
+                                <option value="status">By status</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute md:relative right-0 bottom-3 md:bottom-0">
+                        <button id="addUserBtn" 
+                            class="text-sm px-3 py-2 rounded bg-slate-800 text-white cursor-pointer hover:bg-slate-700 transition"
+                        >Add User</button>
+                    </div>
+                </div>
+                <div class="w-full max-h-120 my-4 border border-zinc-200 rounded-md bg-white overflow-auto shadow-xs">
+                    <table class="w-full relative">
+                        <thead class="bg-zinc-100">
+                            <tr class="border-b border-zinc-400 select-none uppercase sticky top-0 bg-inherit z-10">
+                                <th class="py-3 px-1 font-medium min-w-15 sticky left-0 top-0 bg-inherit">#</th>
+                                <th class="py-3 px-1 font-medium min-w-40">Name</th>
+                                <th class="py-3 px-1 font-medium min-w-40">Email</th>
+                                <th class="py-3 px-1 font-medium min-w-40">Position</th>
+                                <th class="py-3 px-1 font-medium min-w-40">Status</th>
+                                <th class="py-3 px-1 font-medium action max-w-50 min-w-40">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- <tr class="border-b border-zinc-200 text-center">
+                                <td class="py-4 px-1 sticky left-0 bg-white">1</td>
+                                <td class="py-4 px-1">Umar Ali</td>
+                                <td class="py-4 px-1">umar100@gmail.com</td>
+                                <td class="py-4 px-1">Accountant</td>
+                                <td class="py-4 px-1">
+                                    <div class="badge py-1 px-2 uppercase text-xs font-semibold tracking-wide inline rounded-lg bg-green-200 text-green-700">Active</div>
+                                </td>
+                                <td class="py-4 px-1 w-35">
+                                    <div class="">
+                                        <button id="editUserBtn" class="px-2 py-1 mx-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer text-white text-xs md:text-sm">
+                                            Edit
+                                        </button>
+                                        <button id="deleteUserBtn" class="px-2 py-1 mx-1 rounded bg-red-700 hover:bg-red-600 cursor-pointer text-white text-xs md:text-sm">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr> -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addModal" class="w-full h-[120%] absolute top-[-10%] left-0 bg-[#99999990] z-30 flex justify-center items-start hide">
+        <div class="modal-content bg-white p-5 rounded-lg transition mx-5 mt-25">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-semibold text-xl md:text-2xl">Add User</h3>
+                <button id="hideAddModal" 
+                    class="bg-slate-900 hover:bg-slate-700 font-bold text-white rounded-full cursor-pointer transition w-8 h-8 flex justify-center select-none"
+                >
+                    <span class="mt-0.75 text-lg">&times;</span>
+                </button>
+            </div>
+            <div class="px-2 py-2 space-y-6">
+                <div class="space-y-2">
+                    <label for="addName" class="input-label block">Name</label>
+                    <input type="text" name="name" id="addName" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm" autocomplete="off">
+                </div>
+                <div class="space-y-2">
+                    <label for="addEmail" class="input-label block">Email</label>
+                    <input type="text" name="email" id="addEmail" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm" autocomplete="off">
+                </div>
+                <div class="space-y-2">
+                    <label for="addPosition" class="input-label block">Position</label>
+                    <select name="position" id="addPosition" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm">
+                        <option value="" selected disabled>-- Select Position --</option>
+                        <option value="1">Accountant</option>
+                        <option value="2">General Manager</option>
+                        <option value="3">Operation Manager</option>
+                        <option value="4">Supervisor</option>
+                        <option value="5">Area Sales Manager</option>
+                        <option value="6">Recovery Sales Manager</option>
+                        <option value="7">Worker</option>
+                        <option value="8">Department Administrator</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label for="addStatus" class="input-label block">Status</label>
+                    <select name="status" id="addStatus" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm">
+                        <option value="" selected disabled>-- Select Status --</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div>
+                    <button class="text-sm px-4 py-2 rounded bg-slate-800 text-white cursor-pointer hover:bg-slate-700 transition font-semibold tracking-wider" id="addBtn">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="w-full h-[120%] absolute top-[-10%] left-0 bg-[#99999990] z-30 flex justify-center items-start hide">
+        <div class="modal-content bg-white p-5 rounded-lg transition mx-5 mt-25">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-semibold text-xl md:text-2xl">Edit User</h3>
+                <button id="hideEditModal" 
+                    class="bg-slate-900 hover:bg-slate-700 font-bold text-white rounded-full cursor-pointer transition w-8 h-8 flex justify-center select-none"
+                >
+                    <span class="mt-0.75 text-lg">&times;</span>
+                </button>
+            </div>
+            <div class="px-2 py-2 space-y-6">
+                <div class="space-y-3">
+                    <label for="editName" class="input-label block">Name</label>
+                    <input type="text" name="name" id="editName" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2" autocomplete="off">
+                </div>
+                <div class="space-y-2">
+                    <label for="editEmail" class="input-label block">Email</label>
+                    <input type="text" name="email" id="editEmail" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2" autocomplete="off">
+                </div>
+                <div class="space-y-2">
+                    <label for="editPosition" class="input-label block">Position</label>
+                    <select name="position" id="editPosition" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm">
+                        <option value="" selected disabled>-- Select Position --</option>
+                        <option value="1">Accountant</option>
+                        <option value="2">General Manager</option>
+                        <option value="3">Operation Manager</option>
+                        <option value="4">Supervisor</option>
+                        <option value="5">Area Sales Manager</option>
+                        <option value="6">Recovery Sales Manager</option>
+                        <option value="7">Worker</option>
+                        <option value="8">Department Administrator</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label for="editStatus" class="input-label block">Status</label>
+                    <select name="status" id="editStatus" class="px-3 py-2 bg-zinc-100 rounded-md w-full border border-zinc-200 focus:outline-2 focus:outline-slate-700 focus:outline-offset-2 text-sm">
+                        <option value="" selected disabled>-- Select Status --</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div>
+                    <button class="text-sm px-4 py-2 rounded bg-slate-800 text-white cursor-pointer hover:bg-slate-700 transition font-semibold tracking-wider" id="editBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

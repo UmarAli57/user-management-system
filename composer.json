@@ -1,0 +1,5 @@
+{
+    "require": {
+        "buildql/query-builder": "^1.0"
+    }
+}
